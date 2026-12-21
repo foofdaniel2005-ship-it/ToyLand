@@ -15,7 +15,10 @@ test('profile information can be updated', function () {
     $this->actingAs($user);
 
     $response = Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
+        ->set('lastname', 'Test')
+        ->set('firstname', 'User')
+        ->set('middlename', null)
+        ->set('tel', '+79001234567')
         ->set('email', 'test@example.com')
         ->call('updateProfileInformation');
 
@@ -23,7 +26,8 @@ test('profile information can be updated', function () {
 
     $user->refresh();
 
-    expect($user->name)->toEqual('Test User');
+    expect($user->lastname)->toEqual('Test');
+    expect($user->firstname)->toEqual('User');
     expect($user->email)->toEqual('test@example.com');
     expect($user->email_verified_at)->toBeNull();
 });
@@ -34,7 +38,9 @@ test('email is stored in lowercase so the user can still log in', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
+        ->set('lastname', 'Test')
+        ->set('firstname', 'User')
+        ->set('tel', '+79001234567')
         ->set('email', 'Test@Example.com')
         ->call('updateProfileInformation')
         ->assertHasNoErrors();
@@ -44,7 +50,7 @@ test('email is stored in lowercase so the user can still log in', function () {
     $this->post(route('logout'));
 
     $this->post(route('login.store'), [
-        'email' => 'Test@Example.com',
+        'login' => $user->login,
         'password' => 'password',
     ]);
 
@@ -57,7 +63,9 @@ test('email must be unique regardless of case', function () {
     $this->actingAs(User::factory()->create());
 
     Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
+        ->set('lastname', 'Test')
+        ->set('firstname', 'User')
+        ->set('tel', '+79001234567')
         ->set('email', 'Taken@Example.com')
         ->call('updateProfileInformation')
         ->assertHasErrors(['email']);
@@ -69,7 +77,9 @@ test('email verification status is unchanged when email address is unchanged', f
     $this->actingAs($user);
 
     $response = Livewire::test('pages::settings.profile')
-        ->set('name', 'Test User')
+        ->set('lastname', 'Test')
+        ->set('firstname', 'User')
+        ->set('tel', '+79001234567')
         ->set('email', $user->email)
         ->call('updateProfileInformation');
 

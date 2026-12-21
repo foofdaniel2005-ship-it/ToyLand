@@ -32,7 +32,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'login' => fake()->unique()->userName(),
             'email_verified_at' => now(),
-            'password' => static::$password ?: (static::$password = Hash::make('password')),
+            'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
     }
